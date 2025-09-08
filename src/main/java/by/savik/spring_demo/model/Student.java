@@ -10,7 +10,8 @@ public class Student {
     @Column(nullable = false)
     private String firstName;
     private String lastName;
-
+    @OneToMany
+    private Group group;
     private int age;
 
     public Student() {
@@ -22,11 +23,16 @@ public class Student {
         this.age = age;
     }
 
+    public Student(String firstName, String lastName, int age, Group group) {
+        this.firstName = firstName;
+        this.lastName = lastName;
+        this.group = group;
+        this.age = age;
+    }
+
     public Long getId() {
         return id;
     }
-
-
 
     public String getFirstName() {
         return firstName;
@@ -50,6 +56,14 @@ public class Student {
 
     public void setAge(int age) {
         this.age = age;
+    }
+
+    public Group getGroup() {
+        return group;
+    }
+
+    public void setGroup(Group group) {
+        this.group = group;
     }
 
     @Override
