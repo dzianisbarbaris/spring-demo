@@ -2,6 +2,11 @@ package by.savik.spring_demo.controller;
 
 import by.savik.spring_demo.model.Student;
 import by.savik.spring_demo.repository.StudentRepository;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -12,6 +17,7 @@ import java.util.Optional;
 @RestController
 @CrossOrigin(origins = "http://localhost:63342")
 @RequestMapping("/students")
+@Tag(name = "Students", description = "API for managing students")
 public class StudentController {
     private final StudentRepository repository;
 
@@ -20,6 +26,11 @@ public class StudentController {
         this.repository = repository;
     }
 
+    @Operation(summary = "Get All Students", description = "Retrieve List of All Students")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Successfully retrieved list"),
+            @ApiResponse(responseCode = "500", description = "Internal server Error")
+    })
     @GetMapping()
     public List<Student> getAllStudents() {
         return repository.findAll();
@@ -30,8 +41,14 @@ public class StudentController {
         return repository.save(student);
     }
 
+
+    @Operation(summary = "Get Student by ID", description = "Retrieve a Student by their ID")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Student Found"),
+            @ApiResponse(responseCode = "404", description = "Student Not Found")
+    })
     @GetMapping("/{id}")
-    public ResponseEntity<Student> getStudentById(@PathVariable Long id){
+    public ResponseEntity<Student> getStudentById(@Parameter(description = "ID of the Student") @PathVariable Long id){
         Optional<Student> student = repository.findById(id);
         return student.map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
     }
@@ -62,9 +79,9 @@ public class StudentController {
         }
     }
 
-    @GetMapping("/name/{name}")
+    @GetMapping("/firstName/{name}")
     public List<Student> getStudentsByName(@PathVariable String firstName){
-        return repository.findByFirstname(firstName);
+        return repository.findByFirstName(firstName);
     }
 
 

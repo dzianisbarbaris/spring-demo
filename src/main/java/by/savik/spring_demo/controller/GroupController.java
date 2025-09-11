@@ -1,8 +1,11 @@
 package by.savik.spring_demo.controller;
 
-import by.savik.spring_demo.model.Group;
-import by.savik.spring_demo.model.Student;
+import by.savik.spring_demo.model.GroupForStudent;
 import by.savik.spring_demo.repository.GroupRepository;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -13,6 +16,7 @@ import java.util.Optional;
 @RestController
 @CrossOrigin(origins = "http://localhost:63342")
 @RequestMapping("/groups")
+@Tag(name = "Groups", description = "API for managing groups")
 public class GroupController {
     private final GroupRepository groupRepository;
 
@@ -21,19 +25,29 @@ public class GroupController {
         this.groupRepository = groupRepository;
     }
 
+    @Operation(summary = "Get All Groups", description = "Retrieve List of All Groups")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Successfully retrieved list"),
+            @ApiResponse(responseCode = "500", description = "Internal server Error")
+    })
     @GetMapping()
-    public List<Group> getAllGroups() {
+    public List<GroupForStudent> getAllGroups() {
         return groupRepository.findAll();
     }
 
     @PostMapping()
-    public Group addGroup(@RequestBody Group group) {
-        return groupRepository.save(group);
+    public GroupForStudent addGroup(@RequestBody GroupForStudent groupForStudent) {
+        return groupRepository.save(groupForStudent);
     }
 
+    @Operation(summary = "Get Group by ID", description = "Retrieve a Group by their ID")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Group Found"),
+            @ApiResponse(responseCode = "404", description = "Group Not Found")
+    })
     @GetMapping("/{id}")
-    public ResponseEntity<Group> getGroupById(@PathVariable Long id) {
-        Optional<Group> group = groupRepository.findById(id);
+    public ResponseEntity<GroupForStudent> getGroupById(@PathVariable Long id) {
+        Optional<GroupForStudent> group = groupRepository.findById(id);
         return group.map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
     }
 
@@ -48,13 +62,13 @@ public class GroupController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Group> updateStudent(@PathVariable Long id, @RequestBody Group updatedGroup) {
-        Optional<Group> group = groupRepository.findById(id);
+    public ResponseEntity<GroupForStudent> updateStudent(@PathVariable Long id, @RequestBody GroupForStudent updatedGroupForStudent) {
+        Optional<GroupForStudent> group = groupRepository.findById(id);
         if (group.isPresent()) {
-            Group group1 = group.get();
-            group1.setGroupName(updatedGroup.getGroupName());
-            group1.setStudents(updatedGroup.getStudents());
-            return ResponseEntity.ok(groupRepository.save(group1));
+            GroupForStudent groupForStudent1 = group.get();
+            groupForStudent1.setGroupName(updatedGroupForStudent.getGroupName());
+            groupForStudent1.setStudents(updatedGroupForStudent.getStudents());
+            return ResponseEntity.ok(groupRepository.save(groupForStudent1));
         } else {
             return ResponseEntity.notFound().build();
         }

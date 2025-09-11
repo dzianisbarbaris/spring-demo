@@ -5,20 +5,20 @@ import jakarta.persistence.*;
 import java.util.List;
 
 @Entity
-public class Group {
+public class GroupForStudent {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @Column(unique = true, nullable = false)
     private String groupName;
-
+    @OneToMany
     private List<Student> students;
 
-    public Group() {
+    public GroupForStudent() {
     }
 
-    public Group(String groupName, List<Student> students) {
+    public GroupForStudent(String groupName, List<Student> students) {
         this.groupName = groupName;
         this.students = students;
     }

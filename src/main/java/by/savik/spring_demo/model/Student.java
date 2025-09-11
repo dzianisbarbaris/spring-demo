@@ -1,5 +1,6 @@
 package by.savik.spring_demo.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 
 @Entity
@@ -10,8 +11,9 @@ public class Student {
     @Column(nullable = false)
     private String firstName;
     private String lastName;
-    @OneToMany
-    private Group group;
+    @JsonIgnore
+    @ManyToOne
+    private GroupForStudent groupForStudent;
     private int age;
 
     public Student() {
@@ -23,10 +25,10 @@ public class Student {
         this.age = age;
     }
 
-    public Student(String firstName, String lastName, int age, Group group) {
+    public Student(String firstName, String lastName, int age, GroupForStudent groupForStudent) {
         this.firstName = firstName;
         this.lastName = lastName;
-        this.group = group;
+        this.groupForStudent = groupForStudent;
         this.age = age;
     }
 
@@ -58,12 +60,12 @@ public class Student {
         this.age = age;
     }
 
-    public Group getGroup() {
-        return group;
+    public GroupForStudent getGroup() {
+        return groupForStudent;
     }
 
-    public void setGroup(Group group) {
-        this.group = group;
+    public void setGroup(GroupForStudent groupForStudent) {
+        this.groupForStudent = groupForStudent;
     }
 
     @Override
